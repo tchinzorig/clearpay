@@ -8,7 +8,7 @@ Small businesses and customers face a trust gap when paying for work. A stableco
 ## Run and publish
 - Open the project folder and run `python3 -m http.server 8000 --directory docs`, then visit `http://localhost:8000`.
 - The interactive demo needs no wallet and simulates invoice creation, funding, delivery, release and refunds. Demo state resets on reload.
-- In repository Settings > Pages, select Deploy from a branch, `main`, `/docs`, and Save. GitHub supplies the published URL. No server or secret needed.
+- Upload the contents of this folder (not the enclosing folder) to a GitHub repository on `main`. In repository Settings > Pages, select Deploy from a branch, `main`, `/docs`, and Save. GitHub supplies the published URL. No server or secret needed.
 - Tests: `node --test test/demo.test.mjs` (seven tests passed in the build environment). `forge test -vv` runs the Solidity tests; compilation and contract tests have not yet been verified. The supplied GitHub Actions workflow runs both.
 
 ## Enable testnet transactions
@@ -19,7 +19,7 @@ Small businesses and customers face a trust gap when paying for work. A stableco
 5. Add actual contract address, transaction links, test output and research findings to your case study only after verification. The current build has not been deployed or tested onchain; browser integration has not been verified here.
 
 ## Architecture and limitations
-Static HTML/CSS/JavaScript with an injected EIP-1193 wallet and ethers.js v6 (loaded from a CDN in testnet mode); Solidity 0.8.24; Foundry tests. ERC-20 approval and funding are separate transactions. The contract stores invoice parties, amount, deadline, and status. Project titles are local to the current session; the activity panel is limited to recent RPC logs and receipts. There is no automatic execution, dispute arbitration, authentication beyond wallet signatures, regulatory analysis, or mainnet support. The customer can reclaim funded escrow after expiry; the merchant can refund before or after expiry. Delivery is self-reported. Do not use personal information in test transactions.
+Static HTML/CSS/JavaScript with an injected EIP-1193 wallet and ethers.js v6 (loaded from a CDN in testnet mode); Solidity 0.8.24; Foundry tests. ERC-20 approval and funding are separate transactions. The contract stores invoice parties, amount, deadline, and status. Project titles are local to the current session; the activity panel is limited to recent RPC logs and receipts. There is no automatic execution, dispute arbitration, authentication beyond wallet signatures, regulatory analysis, or mainnet support. The customer can reclaim funded escrow after expiry; the merchant can refund before or after expiry. Delivery is self-reported. Do not use personal information in test transactions. 
 
 ## Product evaluation
 Compare plain-language and crypto-native payment terminology in usability tests with consenting users. Track completion rate, task time, comprehension of escrow rules, perceived trust, and failed transactions. No user research or usability results are claimed yet. See `product/brief.md`.

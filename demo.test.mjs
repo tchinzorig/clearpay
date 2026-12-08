@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {allowed,transition} from '../docs/demo.mjs';
+const i={status:0,deadline:1000};
+test('fund, deliver, release',()=>{let s=transition(i,'customer','fund',0); s=transition(s,'merchant','markDelivered',0); s=transition(s,'customer','release',0); assert.equal(s.status,3); assert.deepEqual(allowed(s,'merchant',0),[])});
+test('merchant cannot release',()=>assert.throws(()=>transition({...i,status:2},'merchant','release',0)));
+test('customer refund at expiry only',()=>{const s={...i,status:1}; assert.deepEqual(allowed(s,'customer',999),[]);assert.deepEqual(allowed(s,'customer',1000),['refund'])});
+test('merchant may refund',()=>assert.equal(transition({...i,status:2},'merchant','refund',0).status,4));
+test('outsider cannot act',()=>assert.deepEqual(allowed({...i,status:1},'outsider',1000),[]));
+test('no funding at deadline',()=>assert.deepEqual(allowed(i,'customer',1000),[]));
+test('refund is terminal',()=>assert.deepEqual(allowed({...i,status:4},'merchant',0),[]));
