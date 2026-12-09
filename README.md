@@ -1,25 +1,62 @@
 # ClearPay
 
-An independent product portfolio prototype for programmable service-business payments on Base Sepolia. Not affiliated with Coinbase. Testnet only; not audited; do not use real funds.
+**Programmable stablecoin payments for small service businesses.**
+
+[Live product](https://tchinzorig.github.io/clearpay/) · [Base Sepolia smart contract](https://sepolia.basescan.org/address/0x4a100fB2165B6105701E32bBEc33563b65a6e5f8)
+
+An independent educational product portfolio project, built in December 2026. Not affiliated with Coinbase. Testnet only; not audited; never use real funds.
 
 ## Product hypothesis
-Small businesses and customers face a trust gap when paying for work. A stablecoin escrow with clear release and refund rules may make payment status more transparent. This is a hypothesis, not a validated finding.
 
-## Run and publish
-- Open the project folder and run `python3 -m http.server 8000 --directory docs`, then visit `http://localhost:8000`.
-- The interactive demo needs no wallet and simulates invoice creation, funding, delivery, release and refunds. Demo state resets on reload.
-- Upload the contents of this folder (not the enclosing folder) to a GitHub repository on `main`. In repository Settings > Pages, select Deploy from a branch, `main`, `/docs`, and Save. GitHub supplies the published URL. No server or secret needed.
-- Tests: `node --test test/demo.test.mjs` (seven tests passed in the build environment). `forge test -vv` runs the Solidity tests; compilation and contract tests have not yet been verified. The supplied GitHub Actions workflow runs both.
+Inspired by the payment, deposit and refund workflows of small window treatment businesses, ClearPay explores whether programmable stablecoin escrow can make payment commitments more transparent to service providers and customers. This is a product hypothesis, not a validated market finding.
 
-## Enable testnet transactions
-1. Create two dedicated test wallet accounts (merchant/customer); fund with Base Sepolia test ETH for gas and test USDC for the customer. Use official test faucets, never real money. Base Sepolia chain ID: 84532. Confirm the USDC address against Circle's official documentation before deploying: https://developers.circle.com/stablecoins/usdc-contract-addresses .
-2. Open https://remix.ethereum.org/ and paste `src/ClearPay.sol` into a new Solidity file. Compile with Solidity 0.8.24. Select the ClearPay contract, connect an injected wallet on Base Sepolia, and deploy using the verified Base Sepolia USDC contract address as the constructor argument. Review all wallet prompts. Do not expose private keys or seed phrases. Alternatively, install Foundry and deploy with a securely configured local signer after running tests.
-3. Confirm the deployment on https://sepolia.basescan.org/. Copy the deployed ClearPay address (not the USDC token address) into `CONTRACT_ADDRESS` in `docs/config.mjs`. Commit the change; GitHub Pages republishes it. Never commit secrets.
-4. On the site, select Testnet mode, connect the merchant account, create an invoice using the customer's public wallet address, and record the invoice ID and transaction hash. Switch to the customer account and reconnect, open that ID, approve test USDC and fund. Switch back to merchant, reconnect and mark delivered. Switch to customer, reconnect and release. For a separate funded invoice, test the refund path. Verify transaction receipts and balances in the explorer.
-5. Add actual contract address, transaction links, test output and research findings to your case study only after verification. The current build has not been deployed or tested onchain; browser integration has not been verified here.
+## What the MVP does
 
-## Architecture and limitations
-Static HTML/CSS/JavaScript with an injected EIP-1193 wallet and ethers.js v6 (loaded from a CDN in testnet mode); Solidity 0.8.24; Foundry tests. ERC-20 approval and funding are separate transactions. The contract stores invoice parties, amount, deadline, and status. Project titles are local to the current session; the activity panel is limited to recent RPC logs and receipts. There is no automatic execution, dispute arbitration, authentication beyond wallet signatures, regulatory analysis, or mainnet support. The customer can reclaim funded escrow after expiry; the merchant can refund before or after expiry. Delivery is self-reported. Do not use personal information in test transactions. 
+- Merchants create an invoice with a customer address, amount and deadline.
+- Customers approve and deposit test USDC into a Solidity escrow contract.
+- Merchants mark the work delivered; customers approve the release of the payment.
+- Merchants can refund funded invoices; customers can reclaim funds after the deadline under the contract's rules.
+- An interactive demo lets visitors explore the workflow without a wallet; testnet mode submits actual transactions.
 
-## Product evaluation
-Compare plain-language and crypto-native payment terminology in usability tests with consenting users. Track completion rate, task time, comprehension of escrow rules, perceived trust, and failed transactions. No user research or usability results are claimed yet. See `product/brief.md`.
+## Onchain testing — December 8, 2026 (Pacific time)
+
+Network: Base Sepolia (chain ID 84532).
+
+Escrow: [0x4a100fB2165B6105701E32bBEc33563b65a6e5f8](https://sepolia.basescan.org/address/0x4a100fB2165B6105701E32bBEc33563b65a6e5f8)
+
+Invoice 1: Window Treatment Installation, 5 test USDC.
+
+| Stage | Evidence |
+| --- | --- |
+| Deployment | Remix deployed contract panel; Blockscout verification reported successful |
+| Invoice creation | Invoice 1 displayed in the live app with a confirmed InvoiceCreated event |
+| Funding | [BaseScan transaction](https://sepolia.basescan.org/tx/0x6700d42ffc9e8eb9b0be689f4f1f0cb58d543c61acb665de76acc89093012c40); explorer screenshot showed successful transfer of 5 test USDC into escrow |
+| Delivery | [BaseScan transaction](https://sepolia.basescan.org/tx/0x881d0e9768d053100139a7272b98244210b6e8a1443ac54be297c7aeeb42f7a7) |
+| Release | [BaseScan transaction](https://sepolia.basescan.org/tx/0x9f12fcd8af534bf8a865f2dd57e87d3d6492e0a484dceeac2d46b3c250274070) |
+
+Delivery and release transaction URLs were captured during manual testing; confirm receipt status and the final recipient transfer in the explorer. No real funds were used. Refund testing remains outstanding.
+
+## Technical implementation
+
+Solidity 0.8.24, Remix IDE, MetaMask (EIP-1193), ethers.js v6, vanilla HTML/CSS/JavaScript modules, GitHub Pages, Base Sepolia test ETH (Superchain faucet) and Circle test USDC. Foundry test code is included in the repository, but automated Solidity test results are not yet verified. Seven demo-logic tests passed during development. AI assistance was used to scaffold the prototype and guide implementation; deployment, wallet approvals and manual payment workflow testing were performed by the project owner.
+
+## Run locally
+
+From the repository root, run `python3 -m http.server 8000` and visit http://localhost:8000. Interactive demo mode does not require a wallet. GitHub Pages serves the root of the main branch.
+
+For testnet mode, use two dedicated test wallets funded with test ETH and test USDC (customer). Connect the merchant, create an invoice, then switch to the customer and reconnect to open the invoice by ID and fund it. Switch back to the merchant to mark delivery, and finally reconnect as the customer to release the payment. Review wallet prompts and confirm Base Sepolia before approving any transaction. Never share private keys or seed phrases.
+
+## Product testing observations
+
+This manual walkthrough revealed several onboarding friction points:
+
+- Testnet discovery and fiat-only balance display made it difficult to locate available test ETH.
+- Switching MetaMask accounts required explicitly reconnecting to ClearPay and sometimes changing site permissions.
+- The activity panel could fail to load historical events from the RPC even when the invoice state loaded correctly.
+- Token approval and funding were separate steps, adding complexity to the customer journey.
+
+Next iterations: improve wallet/account-change handling, retain invoice context, surface token balances and network errors, and make transaction history more resilient. Proposed evaluation: compare plain-language and crypto-native terminology using task completion, time on task, comprehension, perceived trust and failed transactions. External usability research and quantitative outcomes have not yet been collected.
+
+## Limitations
+
+Educational prototype, not audited financial software. No production use, mainnet support, dispute arbitration, automated execution, or regulatory assessment. Delivery is self-reported. Project titles are local to the current session; onchain data includes invoice parties, amount, deadline and status. The activity panel is limited by RPC availability. Never put personal information into blockchain transactions.
